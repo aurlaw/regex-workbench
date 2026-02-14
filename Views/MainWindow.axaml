@@ -1,20 +1,102 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:RegexWorkbench.ViewModels"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="600"
         x:Class="RegexWorkbench.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="RegexWorkbench">
+        Title="RegexWorkbench"
+        Width="1200" Height="600">
 
     <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainWindowViewModel/>
     </Design.DataContext>
 
-    <TextBlock Text="{Binding Greeting}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    <Grid ColumnDefinitions="250,*,*" Margin="12">
+
+        <!-- Left Column: Pattern Input -->
+        <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*" Margin="0,0,6,0">
+            <TextBlock Grid.Row="0" Text="Pattern" FontWeight="SemiBold" Margin="0,0,0,4"/>
+
+            <TextBox Grid.Row="1"
+                     Text="{Binding Pattern}"
+                     Watermark="Enter regex pattern..."
+                     FontFamily="Cascadia Code,Consolas,Menlo,monospace"/>
+
+            <!-- Validation indicator -->
+            <StackPanel Grid.Row="2" Margin="0,8,0,0" Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="6"
+                            IsVisible="{Binding IsValidPattern}">
+                    <Ellipse Width="10" Height="10" Fill="Green"/>
+                    <TextBlock Text="Valid pattern"
+                               Foreground="Green"
+                               FontSize="12"/>
+                </StackPanel>
+
+                <TextBlock Text="{Binding ErrorMessage}"
+                           Foreground="Red"
+                           FontSize="12"
+                           TextWrapping="Wrap"
+                           IsVisible="{Binding ErrorMessage.Length}"/>
+
+                <TextBlock Text="{Binding Matches.Count, StringFormat='Matches: {0}'}"
+                           FontSize="12"
+                           Margin="0,4,0,0"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Middle Column: Test Text Input -->
+        <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="6,0,6,0">
+            <TextBlock Grid.Row="0" Text="Test Text" FontWeight="SemiBold" Margin="0,0,0,4"/>
+
+            <Border Grid.Row="1"
+                    x:Name="TestTextEditorHost"
+                    BorderBrush="Gray"
+                    BorderThickness="1"
+                    CornerRadius="4"/>
+        </Grid>
+
+        <!-- Right Column: Matches -->
+        <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto,*" Margin="6,0,0,0">
+            <TextBlock Grid.Row="0" Text="Matches" FontWeight="SemiBold" Margin="0,0,0,4"/>
+
+            <DataGrid Grid.Row="1"
+                      x:CompileBindings="False"
+                      ItemsSource="{Binding Matches}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserReorderColumns="False"
+                      CanUserResizeColumns="True"
+                      GridLinesVisibility="Horizontal"
+                      SelectedItem="{Binding SelectedMatch}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="50"/>
+                    <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="*"/>
+                    <DataGridTextColumn Header="Length" Binding="{Binding Length}" Width="60"/>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <TextBlock Grid.Row="2" Text="Groups" FontWeight="SemiBold" Margin="0,8,0,4"/>
+
+            <DataGrid Grid.Row="3"
+                      x:CompileBindings="False"
+                      ItemsSource="{Binding SelectedMatch.Groups}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserReorderColumns="False"
+                      CanUserResizeColumns="True"
+                      GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="80"/>
+                    <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="*"/>
+                    <DataGridTextColumn Header="Index" Binding="{Binding Index}" Width="50"/>
+                    <DataGridTextColumn Header="Length" Binding="{Binding Length}" Width="60"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+
+    </Grid>
 
 </Window>
